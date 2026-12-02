@@ -26,42 +26,30 @@ Pindahkan keystore ke folder android:
 mv qiyam-release.keystore android/app/
 ```
 
-### 2. Konfigurasi Signing di Gradle
+> ⚠️ File keystore tidak masuk git. Simpan salinan keystore dan password-nya di luar laptop (misalnya password manager). Jika hilang, APK baru tidak bisa dipasang sebagai pembaruan APK lama; aplikasi lama harus dihapus dulu.
 
-Edit file `android/app/build.gradle`, tambahkan di dalam blok `android { ... }`:
+### 2. Isi Kredensial Signing
 
-```groovy
-signingConfigs {
-    release {
-        storeFile file("qiyam-release.keystore")
-        storePassword "PASSWORD_ANDA"
-        keyAlias "qiyam"
-        keyPassword "PASSWORD_ANDA"
-    }
-}
+Buat file `android/keystore.properties` (tidak masuk git):
 
-buildTypes {
-    release {
-        signingConfig signingConfigs.release
-        minifyEnabled false
-        proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-    }
-}
+```properties
+storeFile=qiyam-release.keystore
+storePassword=PASSWORD_ANDA
+keyAlias=qiyam
+keyPassword=PASSWORD_ANDA
 ```
 
-> ⚠️ Ganti `PASSWORD_ANDA` dengan password yang Anda buat di langkah 1.
+Ganti `PASSWORD_ANDA` dengan password dari langkah 1. Lokasi `storeFile` dihitung dari folder `android/app/`.
 
-### 3. Sync Web Assets
+Tanpa file ini, build debug tetap berjalan, tetapi build rilis akan gagal dengan pesan yang menjelaskan apa yang kurang.
 
-```bash
-npx cap copy android
-```
+### 3. Build APK
 
-### 4. Build APK
+Gradle 8.14.3 butuh JDK sampai versi 24, sedangkan Java bawaan sistem di mesin ini versi 25 dan tidak punya `javac`. Karena itu `JAVA_HOME` perlu diarahkan ke JDK 21:
 
 ```bash
 cd android
-./gradlew assembleRelease
+JAVA_HOME=~/.jdks/jbr-21.0.11 ./gradlew assembleRelease
 ```
 
 APK hasil build ada di:
@@ -70,11 +58,11 @@ APK hasil build ada di:
 android/app/build/outputs/apk/release/app-release.apk
 ```
 
-### 5. Build AAB (untuk Play Store)
+### 4. Build AAB (untuk Play Store)
 
 ```bash
 cd android
-./gradlew bundleRelease
+JAVA_HOME=~/.jdks/jbr-21.0.11 ./gradlew bundleRelease
 ```
 
 Output:
@@ -85,12 +73,23 @@ android/app/build/outputs/bundle/release/app-release.aab
 
 ---
 
+## Menu Bacaan
+
+Daftar menu dan gambar tiap bacaan ada di `android/app/src/main/java/com/qiyam/ustad/dev/ReadingSection.java`.
+
+Untuk menambah bacaan:
+
+1. Letakkan gambarnya di `android/app/src/main/assets/`.
+2. Tambahkan nama menunya di `android/app/src/main/res/values/strings.xml`.
+3. Tambahkan satu entri di `ReadingSection.java`, sesuai urutan menu.
+
+---
+
 ## Development
 
+Buka folder `android/` di Android Studio, atau pasang ke emulator lewat terminal:
+
 ```bash
-# Edit file di www/
-# Sync ke android:
-npx cap copy android
-# Buka Android Studio:
-npx cap open android
+cd android
+JAVA_HOME=~/.jdks/jbr-21.0.11 ./gradlew installDebug
 ```

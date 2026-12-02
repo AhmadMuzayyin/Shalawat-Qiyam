@@ -4,4 +4,10 @@
     <string name="title_activity_main">Shalawat Qiyam</string>
     <string name="package_name">com.qiyam.ustad.dev</string>
     <string name="custom_url_scheme">com.qiyam.ustad.dev</string>
+    <string name="menu_diba">Diba\'</string>
+    <string name="menu_laqad_jaaakum">Laqad Jaaakum</string>
+    <string name="menu_thalaal_badru">Thalaal Badru</string>
+    <string name="menu_mahallul_qiyam">Mahallul Qiyam</string>
+    <string name="menu_doa">Do\'a</string>
+    <string name="page_load_error">Halaman ini gagal dimuat.</string>
 </resources>
